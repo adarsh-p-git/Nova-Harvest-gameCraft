@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Nova Harvest — GameCraft 2026 submission. A 60-second neon space arcade collector." />
+  <title>Nova Harvest — GameCraft 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="stars-bg" aria-hidden="true"></div>
+
+  <!-- ============ WELCOME SCREEN ============ -->
+  <section id="welcome-screen" class="screen active" aria-label="Welcome screen">
+    <div class="panel welcome-panel">
+      <p class="event-badge">GAMECRAFT 2026</p>
+      <h1 class="game-title">NOVA<span>HARVEST</span></h1>
+      <p class="tagline">Mission: Clean Orbit 2100 — harvest clean energy, clear the debris, save the orbit.</p>
+
+      <div class="mode-toggle" role="radiogroup" aria-label="Game mode">
+        <button type="button" id="mode-solo" class="mode-btn active" role="radio" aria-checked="true">👤 SOLO</button>
+        <button type="button" id="mode-duo" class="mode-btn" role="radio" aria-checked="false">👥 2-PLAYER</button>
+      </div>
+
+      <form id="player-form" novalidate>
+        <label for="player-name" class="input-label">ENTER YOUR NAME</label>
+        <input
+          type="text"
+          id="player-name"
+          name="player-name"
+          maxlength="24"
+          autocomplete="off"
+          placeholder="e.g. Nova Pilot"
+          aria-describedby="name-error"
+          required
+        />
+        <div id="player2-wrap" class="hidden">
+          <label for="player2-name" class="input-label">PLAYER 2 NAME</label>
+          <input
+            type="text"
+            id="player2-name"
+            name="player2-name"
+            maxlength="24"
+            autocomplete="off"
+            placeholder="e.g. Star Chaser"
+          />
+        </div>
+        <p id="name-error" class="error-msg" role="alert" aria-live="polite"></p>
+        <button type="submit" id="start-btn" class="btn btn-primary">START GAME &nbsp;▸</button>
+        <button type="button" id="resume-save-btn" class="btn btn-secondary hidden">▶ RESUME SAVED MISSION</button>
+      </form>
+
+      <div class="welcome-footer">
+        <button type="button" id="view-leaderboard-welcome" class="btn btn-ghost">🏆 LEADERBOARD</button>
+        <button type="button" id="mute-btn-welcome" class="btn btn-ghost mute-btn" aria-pressed="false" aria-label="Toggle sound">🔊 SOUND ON</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ INSTRUCTIONS SCREEN ============ -->
+  <section id="instructions-screen" class="screen" aria-label="Instructions screen">
+    <div class="panel instructions-panel">
+      <h2 class="screen-heading">MISSION BRIEFING</h2>
+      <p class="pilot-greeting">Welcome aboard, <span id="pilot-name">Pilot</span>.</p>
+
+      <div class="story-box">
+        <p><strong>YEAR 2100.</strong> Earth's orbit is choked with space debris, and ground stations are starving for clean energy. You pilot the <strong>EcoNova</strong>, humanity's last orbital harvester. Collect solar energy stars ⭐ and rare comet cores ☄ to power the planet below — but every collision with debris 💥 costs precious energy. You have one 60-second orbital window. <em>Make it count, pilot.</em></p>
+      </div>
+
+      <div class="instructions-grid">
+        <div class="instruction-card">
+          <div class="card-icon">🎯</div>
+          <h3>OBJECTIVE</h3>
+          <p>Pilot your ship and harvest energy stars before the 60-second window closes. Score as high as you can.</p>
+        </div>
+        <div class="instruction-card">
+          <div class="card-icon">🎮</div>
+          <h3>CONTROLS</h3>
+          <p><strong>Arrow keys</strong> or <strong>WASD</strong> to move. <strong>Mouse / touch drag</strong> also steers the ship. <strong>M</strong> to mute, <strong>P</strong> to pause.</p>
+        </div>
+        <div class="instruction-card">
+          <div class="card-icon">⭐</div>
+          <h3>SCORING</h3>
+          <p>Star <strong>+10</strong> · Rare Comet <strong>+25</strong> · Asteroid hit <strong>−5</strong>. Chain 3+ pickups without a miss to build a <strong>combo multiplier</strong> (up to ×3).</p>
+        </div>
+        <div class="instruction-card">
+          <div class="card-icon">⚡</div>
+          <h3>POWER-UPS</h3>
+          <p><strong>🛡 Shield</strong> — blocks one asteroid. <strong>🧲 Magnet</strong> — pulls stars for 5s. <strong>✦ Double</strong> — 2× points for 5s.</p>
+        </div>
+      </div>
+
+      <div class="rules-strip">
+        <span>⏱ 60 seconds</span><span>⚠ 10-second warning</span><span>🏁 Auto game over at 0</span>
+      </div>
+
+      <button type="button" id="begin-btn" class="btn btn-primary btn-lg">▸ LAUNCH — START 60s TIMER</button>
+    </div>
+  </section>
+
+  <!-- ============ GAME SCREEN ============ -->
+  <section id="game-screen" class="screen" aria-label="Game screen">
+    <header class="hud">
+      <div class="hud-left">
+        <p class="hud-label">PILOT</p>
+        <p class="hud-value" id="hud-player">—</p>
+      </div>
+      <div class="hud-center">
+        <div class="timer-ring-wrap">
+          <svg class="timer-ring" viewBox="0 0 100 100" aria-hidden="true">
+            <circle class="ring-bg" cx="50" cy="50" r="44"></circle>
+            <circle class="ring-fg" id="timer-ring-fg" cx="50" cy="50" r="44"></circle>
+          </svg>
+          <p class="hud-timer" id="hud-timer" aria-live="polite">60</p>
+        </div>
+      </div>
+      <div class="hud-right">
+        <p class="hud-label">SCORE</p>
+        <p class="hud-value hud-score" id="hud-score">0</p>
+        <p class="hud-combo" id="hud-combo" aria-live="polite"></p>
+      </div>
+    </header>
+
+    <div class="canvas-wrap">
+      <canvas id="game-canvas" aria-label="Nova Harvest game area — use arrow keys or WASD to move"></canvas>
+      <div id="powerup-banner" class="powerup-banner" aria-live="polite"></div>
+      <div id="pause-overlay" class="pause-overlay hidden">
+        <p>PAUSED</p>
+        <button type="button" id="resume-btn" class="btn btn-primary">RESUME</button>
+      </div>
+    </div>
+
+    <footer class="game-footer">
+      <button type="button" id="pause-btn" class="btn btn-ghost">⏸ PAUSE (P)</button>
+      <button type="button" id="end-game-btn" class="btn btn-danger">⏹ END GAME</button>
+      <button type="button" id="mute-btn-game" class="btn btn-ghost mute-btn" aria-pressed="false" aria-label="Toggle sound">🔊 SOUND ON</button>
+    </footer>
+  </section>
+
+  <!-- ============ HANDOVER SCREEN (2-player) ============ -->
+  <section id="handover-screen" class="screen" aria-label="Player handover screen">
+    <div class="panel">
+      <p class="event-badge">2-PLAYER MODE</p>
+      <h2 class="screen-heading">ORBIT HANDOVER</h2>
+      <p class="handover-text"><span id="handover-p1">Player 1</span> scored <span class="handover-score" id="handover-score">0</span></p>
+      <p class="pilot-greeting">Pass the controls to <span id="handover-p2">Player 2</span>. Same mission, same 60 seconds. Beat that score!</p>
+      <button type="button" id="handover-start-btn" class="btn btn-primary btn-lg">▸ PLAYER 2 — LAUNCH</button>
+    </div>
+  </section>
+
+  <!-- ============ RESULTS SCREEN ============ -->
+  <section id="results-screen" class="screen" aria-label="Results screen">
+    <div class="panel results-panel">
+      <p class="times-up">⏱ TIME'S UP!</p>
+      <h2 class="result-greeting">Well played, <span id="result-name">Pilot</span>.</h2>
+
+      <div class="score-showcase">
+        <div class="final-score-block">
+          <p class="hud-label">FINAL SCORE</p>
+          <p class="final-score" id="final-score">0</p>
+        </div>
+        <div class="best-score-block">
+          <p class="hud-label">PERSONAL BEST</p>
+          <p class="best-score" id="best-score">0</p>
+          <p class="new-best hidden" id="new-best-badge">🎉 NEW PERSONAL BEST!</p>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat"><p class="stat-num" id="stat-stars">0</p><p class="stat-label">Stars</p></div>
+        <div class="stat"><p class="stat-num" id="stat-comets">0</p><p class="stat-label">Comets</p></div>
+        <div class="stat"><p class="stat-num" id="stat-combo">×1</p><p class="stat-label">Max Combo</p></div>
+        <div class="stat"><p class="stat-num" id="stat-hits">0</p><p class="stat-label">Asteroid Hits</p></div>
+      </div>
+
+      <div id="duo-result" class="duo-result hidden">
+        <h3 class="duo-heading" id="duo-winner">IT'S A DRAW!</h3>
+        <div class="duo-row">
+          <div class="duo-player"><p class="duo-name" id="duo-p1-name">P1</p><p class="duo-score" id="duo-p1-score">0</p></div>
+          <p class="duo-vs">VS</p>
+          <div class="duo-player"><p class="duo-name" id="duo-p2-name">P2</p><p class="duo-score" id="duo-p2-score">0</p></div>
+        </div>
+      </div>
+
+      <p class="completion-status" id="completion-status">MISSION COMPLETE</p>
+      <p class="eco-fact" id="eco-fact"></p>
+
+      <div class="results-actions">
+        <button type="button" id="replay-btn" class="btn btn-primary btn-lg">↺ PLAY AGAIN</button>
+        <button type="button" id="view-leaderboard-results" class="btn btn-secondary">🏆 VIEW LEADERBOARD</button>
+        <button type="button" id="change-player-btn" class="btn btn-ghost">CHANGE PLAYER</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LEADERBOARD MODAL ============ -->
+  <div id="leaderboard-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="leaderboard-title">
+    <div class="modal-content panel">
+      <h2 id="leaderboard-title" class="screen-heading">🏆 LOCAL TOP 10</h2>
+      <p class="leaderboard-note">Scores stored on this device only (browser Local Storage).</p>
+      <ol id="leaderboard-list" class="leaderboard-list"></ol>
+      <div class="modal-actions">
+        <button type="button" id="clear-leaderboard-btn" class="btn btn-danger">CLEAR DATA</button>
+        <button type="button" id="close-leaderboard-btn" class="btn btn-primary">CLOSE</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/player.js"></script>
+  <script src="js/timer.js"></script>
+  <script src="js/score.js"></script>
+  <script src="js/leaderboard.js"></script>
+  <script src="js/save.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
